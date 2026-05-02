@@ -1,0 +1,38 @@
+==============================================================================
+CAPSTONE PROJECT: JAVA CALCULATOR & UNIT CONVERTER
+
+This capstone project consists of two professional-grade Java console applications:
+
+1. JAVA CALCULATOR - A fully-featured calculator application
+2. UNIT CONVERTER - A comprehensive unit conversion tool
+
+Both applications demonstrate:
+✓ Clean, object-oriented design
+✓ Professional code structure
+✓ Comprehensive error handling
+✓ User-friendly interface
+✓ Input validation and security
+✓ Loop-based menu systems
+✓ Proper documentation and comments
+
+==============================================================================
+APPLICATION 1: JAVA CALCULATOR
+==============================================================================
+
+FEATURES:
+---------
+• Basic arithmetic operations: +, -, *, /
+• Continuous operation mode (no restart needed)
+• Input validation (prevents crashes from invalid input)
+• Division by zero protection
+• Professional formatted output
+• Clear menu-based interface
+
+TECHNICAL HIGHLIGHTS:
+---------------------
+• Separate methods for each operation (add, subtract, multiply, divide)
+• Input validation using hasNextInt() and hasNextDouble()
+• Loop-based menu system for continuous use
+• Exception handling for robust error management
+• Well-documented code with JavaDoc comments
+

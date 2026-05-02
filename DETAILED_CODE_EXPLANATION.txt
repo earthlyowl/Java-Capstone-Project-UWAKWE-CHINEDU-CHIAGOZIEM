@@ -1,0 +1,619 @@
+═══════════════════════════════════════════════════════════════════════════════
+                         DETAILED CODE EXPLANATION
+                    Calculator & Unit Converter Applications
+═══════════════════════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 1: CALCULATOR.JAVA - DETAILED EXPLANATION
+═══════════════════════════════════════════════════════════════════════════════
+
+CLASS OVERVIEW:
+───────────────
+public class Calculator
+  └─ Represents the main calculator application
+  └─ Contains only static methods (no instance needed)
+  └─ Fully self-contained console application
+
+KEY COMPONENTS:
+
+1. STATIC VARIABLES
+   ────────────────
+   private static Scanner scanner = new Scanner(System.in);
+   
+   Purpose: Creates a Scanner object that persists throughout the program
+   Scope: Class-level (static) so all methods can use it
+   System.in: Reads from keyboard input
+
+2. MAIN METHOD (Entry Point)
+   ──────────────────────────
+   public static void main(String[] args)
+   
+   Execution Flow:
+   a) Display welcome message
+   b) Enter main loop (while continueProgram is true)
+   c) Display menu options
+   d) Get user choice
+   e) If choice is 1-4: perform calculation
+      If choice is 5: exit program
+      Otherwise: show error message
+   f) Loop continues until user exits
+   g) Close scanner resource
+
+3. MENU SYSTEM FLOW
+   ─────────────────
+   
+   START
+     ↓
+   Display Welcome
+     ↓
+   Loop:
+     ├─ Display Menu (options 1-5)
+     ├─ Get User Choice
+     ├─ If 1-4: Perform Calculation
+     │   ├─ Get operands (2 numbers)
+     │   ├─ Validate input
+     │   ├─ Switch based on choice
+     │   ├─ Call appropriate method (add/subtract/multiply/divide)
+     │   ├─ Display formatted result
+     │   └─ Return to menu
+     ├─ If 5: Exit loop
+     └─ If invalid: Show error, return to menu
+     
+   Close Scanner
+   END
+
+4. INPUT VALIDATION PATTERN
+   ─────────────────────────
+   
+   try {
+       if (scanner.hasNextInt()) {
+           // Safe to read integer
+       } else {
+           // Input is not an integer
+           System.out.println("Error message");
+           scanner.nextLine(); // Clear bad input
+           return -1; // Indicate failure
+       }
+   } catch (Exception e) {
+       // Unexpected error
+   }
+   
+   This pattern prevents crashes from invalid input!
+
+5. OPERATION METHODS
+   ──────────────────
+   
+   private static double add(double num1, double num2)
+   → Returns num1 + num2
+   
+   private static double subtract(double num1, double num2)
+   → Returns num1 - num2
+   
+   private static double multiply(double num1, double num2)
+   → Returns num1 * num2
+   
+   private static double divide(double num1, double num2)
+   → Returns num1 / num2
+   → NOTE: Caller must verify num2 != 0
+   
+   Each method is PURE FUNCTION:
+   - No side effects
+   - Same input always produces same output
+   - Easy to test and understand
+
+6. ERROR HANDLING EXAMPLES
+   ────────────────────────
+   
+   Division by Zero:
+   ─────────────────
+   if (num2 == 0) {
+       System.out.println("❌ Error: Division by zero is not allowed!\n");
+       return; // Stop execution
+   }
+   
+   Invalid Menu Choice:
+   ────────────────────
+   if (choice >= 1 && choice <= 4) {
+       // Valid choice
+   } else if (choice == 5) {
+       // Exit
+   } else {
+       // Invalid choice - show error
+   }
+   
+   Invalid Input:
+   ──────────────
+   if (!scanner.hasNextDouble()) {
+       System.out.println("❌ Invalid input! Please enter a valid number.\n");
+       scanner.nextLine(); // Clear buffer
+       return null; // Indicate failure
+   }
+
+7. CODE STRUCTURE SUMMARY
+   ──────────────────────
+   
+   Calculator.java Structure:
+   
+   ├── Class Variables
+   │   └── Scanner instance
+   │
+   ├── main() - program entry
+   │   └── Main loop & menu
+   │
+   ├── Display Methods
+   │   ├── displayWelcomeMessage()
+   │   ├── displayMenu()
+   │   └── displayResult()
+   │
+   ├── Input Methods
+   │   ├── getUserChoice()
+   │   └── getOperands()
+   │
+   ├── Processing Methods
+   │   └── performCalculation()
+   │
+   ├── Operation Methods
+   │   ├── add()
+   │   ├── subtract()
+   │   ├── multiply()
+   │   └── divide()
+   │
+   └── Exit Methods
+       └── displayExitMessage()
+
+═══════════════════════════════════════════════════════════════════════════════
+PART 2: UNITCONVERTER.JAVA - DETAILED EXPLANATION
+═══════════════════════════════════════════════════════════════════════════════
+
+CLASS OVERVIEW:
+───────────────
+public class UnitConverter
+  └─ Represents a professional unit converter application
+  └─ Handles 5 types of conversions (3 required + 2 bonus)
+  └─ Features submenu system for direction selection
+  └─ Uses static constants for currency rates
+
+KEY FEATURES:
+
+1. STATIC CONSTANTS
+   ─────────────────
+   private static final double NAIRA_TO_DOLLAR = 0.00066;
+   private static final double DOLLAR_TO_NAIRA = 1512.00;
+   
+   Purpose: Store exchange rates as class-level constants
+   'final' keyword: Makes them unchangeable
+   'static' keyword: Same value for all instances
+   
+   Benefits:
+   - Easy to update exchange rates in one place
+   - Values are explicit and documented
+   - Prevents accidental modification
+
+2. MULTI-LEVEL MENU SYSTEM
+   ────────────────────────
+   
+   Level 1: MAIN MENU
+   ┌─────────────────────┐
+   │ 1. Temperature      │
+   │ 2. Distance         │
+   │ 3. Currency         │
+   │ 4. Weight (Bonus)   │
+   │ 5. Length (Bonus)   │
+   │ 0. Exit             │
+   └─────────────────────┘
+           ↓
+   Level 2: DIRECTION SUBMENU (for selected type)
+   ┌──────────────────────┐
+   │ 1. Type A ↔ Type B → │
+   │ 2. Type A ↔ Type B ← │
+   └──────────────────────┘
+           ↓
+   Level 3: INPUT & CONVERSION
+   Get number → Convert → Display result
+
+3. BIDIRECTIONAL CONVERSIONS PATTERN
+   ──────────────────────────────────
+   
+   For Temperature:
+   
+   Direction = 1 (Celsius → Fahrenheit):
+   ├─ Get celsius value
+   ├─ Call celsiusToFahrenheit()
+   └─ Display result
+   
+   Direction = 2 (Fahrenheit → Celsius):
+   ├─ Get fahrenheit value
+   ├─ Call fahrenheitToCelsius()
+   └─ Display result
+   
+   Same pattern applies to all conversions!
+   This is an excellent example of code reusability.
+
+4. CONVERSION FORMULAS IMPLEMENTED
+   ───────────────────────────────
+   
+   Temperature:
+   ────────────
+   Celsius → Fahrenheit: °F = (°C × 9/5) + 32
+   Fahrenheit → Celsius: °C = (°F - 32) × 5/9
+   
+   private static double celsiusToFahrenheit(double celsius) {
+       return (celsius * 9.0 / 5.0) + 32;
+   }
+   
+   Example: 0°C = 32°F (freezing point)
+           25°C = 77°F (room temperature)
+           100°C = 212°F (boiling point)
+
+   Distance:
+   ─────────
+   Kilometers → Miles: mi = km × 0.621371
+   Miles → Kilometers: km = mi × 1.60934
+   
+   Example: 5 km ≈ 3.1 miles
+           10 miles ≈ 16.1 km
+
+   Currency:
+   ─────────
+   Naira → Dollar: $ = ₦ × 0.00066
+   Dollar → Naira: ₦ = $ × 1512
+   
+   These rates are for demonstration only.
+   In production, would use API for live rates.
+
+   Weight (Bonus):
+   ───────────────
+   Kilograms → Pounds: lbs = kg × 2.20462
+   Pounds → Kilograms: kg = lbs × 0.453592
+   
+   Example: 70 kg ≈ 154 lbs (average person)
+
+   Length (Bonus):
+   ───────────────
+   Meters → Feet: ft = m × 3.28084
+   Feet → Meters: m = ft × 0.3048
+   
+   Example: 1.8 m ≈ 5.9 ft (height)
+
+5. SMART INPUT VALIDATION
+   ──────────────────────
+   
+   The getNumericInput() method:
+   
+   private static double getNumericInput(String prompt) {
+       System.out.print(prompt);
+       try {
+           if (scanner.hasNextDouble()) {
+               double value = scanner.nextDouble();
+               scanner.nextLine(); // Clear newline
+               return value;
+           } else {
+               System.out.println("❌ Invalid input!");
+               scanner.nextLine(); // Clear bad input
+               return -1; // Indicate failure
+           }
+       } catch (Exception e) {
+           System.out.println("❌ An error occurred!");
+           scanner.nextLine();
+           return -1;
+       }
+   }
+   
+   This reusable method:
+   ✓ Takes a custom prompt message
+   ✓ Validates numeric input
+   ✓ Handles exceptions gracefully
+   ✓ Clears input buffer properly
+   ✓ Returns -1 on failure (easy to detect)
+   
+   Usage in code:
+   double celsius = getNumericInput("Enter temperature in Celsius: ");
+   if (celsius >= -1) { // Skip validation message display
+       double fahrenheit = celsiusToFahrenheit(celsius);
+       displayConversionResult(celsius, "°C", fahrenheit, "°F");
+   }
+
+6. PROFESSIONAL OUTPUT FORMATTING
+   ──────────────────────────────
+   
+   displayConversionResult() method uses printf():
+   
+   System.out.printf("║  Input:   %12.4f %-16s║%n", originalValue, originalUnit);
+   
+   Format Specifiers:
+   %12.4f  = Right-align number, 12 chars wide, 4 decimals
+   %-16s   = Left-align string, 16 chars wide
+   %n      = New line (cross-platform)
+   
+   Creates output like:
+   ║  Input:        25.0000 °C           ║
+   
+   Professional appearance using:
+   ╔═════════════════════════════════════╗
+   ║         CONVERSION RESULT            ║
+   ╠═════════════════════════════════════╣
+   ║  Input:        25.0000 °C           ║
+   ║          ↓                          ║
+   ║  Output:       77.0000 °F           ║
+   ╚═════════════════════════════════════╝
+
+7. COMPREHENSIVE METHOD ORGANIZATION
+   ──────────────────────────────────
+   
+   UnitConverter.java Methods:
+   
+   ├─ main()
+   │  └─ Entry point & main loop
+   │
+   ├─ Display Methods
+   │  ├─ displayWelcomeMessage()
+   │  ├─ displayMainMenu()
+   │  └─ displayExitMessage()
+   │
+   ├─ Input/Menu Methods
+   │  ├─ getUserChoice()
+   │  ├─ getConversionDirection()
+   │  └─ getNumericInput()
+   │
+   ├─ Conversion Routing
+   │  └─ performConversion()
+   │      ├─ convertTemperature()
+   │      ├─ convertDistance()
+   │      ├─ convertCurrency()
+   │      ├─ convertWeight()
+   │      └─ convertLength()
+   │
+   ├─ Conversion Implementation
+   │  ├─ Temperature:
+   │  │  ├─ celsiusToFahrenheit()
+   │  │  └─ fahrenheitToCelsius()
+   │  ├─ Distance:
+   │  │  ├─ kilometersToMiles()
+   │  │  └─ milesToKilometers()
+   │  ├─ Currency:
+   │  │  ├─ nairaToDollar()
+   │  │  └─ dollarToNaira()
+   │  ├─ Weight (Bonus):
+   │  │  ├─ kilogramsToPounds()
+   │  │  └─ poundsToKilograms()
+   │  └─ Length (Bonus):
+   │     ├─ metersToFeet()
+   │     └─ feetToMeters()
+   │
+   └─ Output Methods
+      └─ displayConversionResult()
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY PROGRAMMING CONCEPTS DEMONSTRATED
+═══════════════════════════════════════════════════════════════════════════════
+
+1. VARIABLES AND DATA TYPES
+   ────────────────────────
+   ✓ int: Menu choices, loop counters
+   ✓ double: Numeric values, temperatures, conversions
+   ✓ boolean: Loop control (continueProgram)
+   ✓ String: Messages, unit labels
+   ✓ Scanner: Input handling
+   
+   Why double instead of int?
+   → Scientific calculations need decimals (23.5°C)
+   → Currency has cents ($12.99)
+   → Conversions produce decimals (5 km = 3.1 mi)
+
+2. CONTROL FLOW
+   ────────────
+   
+   While Loops:
+   ───────────
+   while (continueProgram) {
+       // Keep running until user exits
+       // Allows multiple calculations
+   }
+   
+   If-Else Conditions:
+   ──────────────────
+   if (choice == 1) {
+       // Addition
+   } else if (choice == 2) {
+       // Subtraction
+   } else {
+       // Invalid choice
+   }
+   
+   Switch Statements:
+   ─────────────────
+   switch (choice) {
+       case 1: // Temperature
+           convertTemperature();
+           break;
+       case 2: // Distance
+           convertDistance();
+           break;
+       // ... more cases
+   }
+   
+   Try-Catch Exception Handling:
+   ────────────────────────────
+   try {
+       if (scanner.hasNextInt()) {
+           return scanner.nextInt();
+       }
+   } catch (Exception e) {
+       println("Error occurred");
+   }
+
+3. METHODS
+   ───────
+   
+   Method Structure:
+   private static [return type] [method name]([parameters])
+   
+   private static double add(double num1, double num2) {
+       return num1 + num2;
+   }
+   
+   Key Concepts:
+   ✓ private: Only this class can use it
+   ✓ static: Can be called without creating an instance
+   ✓ return type: What the method gives back
+   ✓ parameters: What the method takes in
+   ✓ return statement: Sends result back to caller
+   
+   Method Benefits:
+   ✓ Code reusability
+   ✓ Easier to test
+   ✓ More readable
+   ✓ Easier to maintain
+
+4. INPUT/OUTPUT
+   ────────────
+   
+   Output:
+   ─────
+   System.out.println("Message");  // With newline
+   System.out.print("Message");    // Without newline
+   System.out.printf("Format: %d", value); // Formatted
+   
+   Input:
+   ────
+   Scanner scanner = new Scanner(System.in);
+   int number = scanner.nextInt();
+   double value = scanner.nextDouble();
+   String text = scanner.nextLine();
+
+5. ERROR HANDLING PATTERNS
+   ──────────────────────
+   
+   Prevention Pattern:
+   ───────────────────
+   if (!scanner.hasNextDouble()) {
+       // Prevent reading bad input
+       return -1; // Safe default
+   }
+   
+   Check Pattern:
+   ──────────────
+   if (num2 == 0) {
+       System.out.println("Division by zero!");
+       return; // Stop execution
+   }
+   
+   Exception Pattern:
+   ─────────────────
+   try {
+       // Risky code
+   } catch (Exception e) {
+       // Handle error gracefully
+   }
+
+═══════════════════════════════════════════════════════════════════════════════
+BEST PRACTICES IMPLEMENTED
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ MEANINGFUL NAMES
+  - getOperands() clearly gets two operands
+  - performCalculation() performs a calculation
+  - Not: getData(), doStuff(), process()
+
+✓ SINGLE RESPONSIBILITY
+  - getOperands() only gets operands
+  - performCalculation() only performs calculation
+  - displayResult() only displays result
+  - Each method has one clear purpose
+
+✓ DRY (Don't Repeat Yourself)
+  - getNumericInput() reused in UnitConverter
+  - displayResult() reused for all operations
+  - Conversion methods reused in different contexts
+
+✓ CLEAR COMMENTS
+  - JavaDoc comments explain purpose
+  - Inline comments explain complex logic
+  - Parameter descriptions included
+
+✓ CONSISTENT FORMATTING
+  - Proper indentation (4 spaces)
+  - Consistent naming conventions
+  - Professional appearance
+
+✓ ERROR MESSAGES
+  - Clear and helpful (not just "Error!")
+  - Emoji indicators (❌) for visual clarity
+  - Guide user towards solution
+
+═══════════════════════════════════════════════════════════════════════════════
+TESTING SCENARIOS
+═══════════════════════════════════════════════════════════════════════════════
+
+CALCULATOR TEST CASE 1: Normal Addition
+─────────────────────────────────────────
+Input: 100 + 50
+Expected: 150.00
+What it tests: Basic operation, positive numbers
+
+CALCULATOR TEST CASE 2: Division by Zero
+──────────────────────────────────────────
+Input: 10 / 0
+Expected: Error message "Division by zero is not allowed!"
+What it tests: Error handling, user protection
+
+CALCULATOR TEST CASE 3: Invalid Input
+────────────────────────────────────────
+Input: 25.5 (decimal instead of int for menu)
+Expected: Error message "Invalid input!"
+What it tests: Input validation, graceful error recovery
+
+UNIT CONVERTER TEST CASE 1: Temperature
+────────────────────────────────────────
+Input: Convert 0°C to °F
+Expected: 32.0000°F (water freezes at 32°F)
+What it tests: Formula accuracy, conversion logic
+
+UNIT CONVERTER TEST CASE 2: Currency
+──────────────────────────────────────
+Input: Convert 1000 NGN to $
+Expected: 0.66$ (1000 × 0.00066)
+What it tests: Decimal operations, currency conversion
+
+UNIT CONVERTER TEST CASE 3: Bidirectional
+───────────────────────────────────────────
+Input: Convert 10 km to miles, then back
+Expected: ~6.21 miles, then back to ~10 km
+What it tests: Conversion accuracy, round-trip precision
+
+═══════════════════════════════════════════════════════════════════════════════
+SUMMARY: WHY THESE DESIGNS?
+═══════════════════════════════════════════════════════════════════════════════
+
+Why use while loops?
+→ Allows continuous operation without restart
+→ Professional application experience
+→ Responds to user preference better
+
+Why separate methods?
+→ Each method has clear responsibility
+→ Methods are testable and reusable
+→ Code is easier to understand and maintain
+→ Changes to one operation don't affect others
+
+Why static methods?
+→ No need to create object instances
+→ Simpler for console applications
+→ All methods share same input (Scanner)
+→ Perfect for stateless operations
+
+Why extensive error handling?
+→ Prevents program crashes
+→ Professional user experience
+→ Teaches defensive programming
+→ Real-world applications require this
+
+Why multiple menu levels?
+↔ Allows organized feature discovery
+→ Professional applications have this structure
+→ Better than overwhelming single menu
+→ Easier for user to navigate
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF DETAILED CODE EXPLANATION
+═══════════════════════════════════════════════════════════════════════════════
